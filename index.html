@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>南機場與西門町時光模型</title>
+<meta name="description" content="台北中華路的兩端，從 1950 到 2026 年。可以旋轉、縮放、拖曳時間軸的 3D 街區模型。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="南機場與西門町時光模型">
+<meta property="og:description" content="台北中華路的兩端，從 1950 到 2026 年。可以旋轉、縮放、拖曳時間軸的 3D 街區模型。">
+<meta property="og:url" content="https://nibuchoo.github.io/nanjichang-ximending-3d/">
+<meta property="og:image" content="https://nibuchoo.github.io/nanjichang-ximending-3d/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b7a82'/%3E%3Cpath d='M8 25V9h7v16z' fill='%23fff'/%3E%3Cpath d='M17 25V14h7v11z' fill='%23f6bd3a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Saira+Semi+Condensed:wght@600&display=swap">
+<style>
+/* 設計：青綠桌面（主）＋紙白模型（輔）＋朱紅（重點）；夜間是同一座模型點燈 */
+:root{color-scheme:light;--table:#1b7a82;--glow:#2b929a;--scrim:#27888f;--seg:#0f5a61;--panel:#fff;--ink:#10323b;--soft:#4d6a71;--line:#c9d8d9;--red:#d93a20;--onred:#fff;--yel:#e9a920;--tint:#eaf3f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--table:#08262d;--glow:#0f3e48;--scrim:#0c333c;--seg:#061f25;--panel:#0f323a;--ink:#e8f3f2;--soft:#a5c0c3;--line:#2b545d;--red:#ff6a4d;--onred:#2b0d06;--yel:#f4c044;--tint:#174049}}
+:root[data-theme=dark]{color-scheme:dark;--table:#08262d;--glow:#0f3e48;--scrim:#0c333c;--seg:#061f25;--panel:#0f323a;--ink:#e8f3f2;--soft:#a5c0c3;--line:#2b545d;--red:#ff6a4d;--onred:#2b0d06;--yel:#f4c044;--tint:#174049}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Huninn,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#top :focus-visible,#c:focus-visible,#labels :focus-visible{outline-color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 34%,var(--glow),var(--table) 70%)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
+#top{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:14px 16px 26px;color:#fff;pointer-events:none;background:linear-gradient(var(--scrim) 62%,transparent)}
+#top h1{font-size:clamp(26px,5.6vw,40px);text-wrap:balance}
+#top p{margin:3px 0 0;font-size:15px;color:#e6f5f4}
+#tabs{grid-column:1/-1;justify-self:start;display:flex;pointer-events:auto;background:var(--seg);border-radius:22px}
+#tabs button{height:44px;padding:0 17px;border-radius:22px;font-size:15.5px;color:#fff}
+#tabs button[aria-pressed=true]{background:#fff;color:#10323b;font-weight:600}
+#about{pointer-events:auto;flex:none;min-width:64px;height:44px;padding:0 16px;background:#fff;color:#10323b;border-radius:22px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:3px 9px;border-radius:5px;font-size:13px;line-height:1.45;font-weight:600;background:#fff;color:#10323b;box-shadow:0 1px 4px #0005;transition:opacity .25s;will-change:transform}
+#labels button::before{content:"";position:absolute;inset:-9px -3px}#labels button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:13px;margin-left:-1px;background:inherit}
+#labels .fun{background:#d93a20;color:#fff}#labels .home{background:#f6bd3a;color:#2b2208}#labels .old{background:#8f3a2f;color:#fff}#labels .rail{background:#1f5f9e;color:#fff}#labels .park{background:#3f7d3a;color:#fff}
+#labels .off{opacity:0;pointer-events:none}
+#labels .on{font-size:16px;padding:5px 12px;z-index:3}
+#osm{position:absolute;right:8px;bottom:268px;padding:3px 9px;border-radius:11px;background:var(--seg);color:#fff;font-size:13px;line-height:1.4;text-decoration:none}
+#hint{position:absolute;left:50%;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:18px;background:var(--seg);color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+#load{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(280px,70vw);color:#fff;text-align:center}
+#load i{display:block;height:6px;margin-top:10px;border-radius:3px;background:#ffffff40;overflow:hidden}
+#load b{display:block;height:100%;width:3%;background:#fff}
+</style>
+<main id="app">
+  <canvas id="c" tabindex="0" aria-label="南機場與西門町 3D 模型。拖曳旋轉，雙指或滾輪縮放，方向鍵平移。"></canvas>
+  <div id="labels"></div>
+  <header id="top"><div><h1>南機場與西門町</h1><p>一條中華路的兩端，1950 到 2026</p></div><button id="about" type="button">說明</button>
+    <div id="tabs" role="group" aria-label="地點"><button type="button" data-v="all" aria-pressed="true">全景</button><button type="button" data-v="x" aria-pressed="false">西門町</button><button type="button" data-v="n" aria-pressed="false">南機場</button></div></header>
+  <p id="hint" hidden></p>
+  <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>
+  <div id="load" role="status"><span id="loadt">正在載入街區模型</span><i><b id="loadb"></b></i></div>
+
+<style>
+#panel{position:absolute;inset:auto 0 0 0;background:var(--panel);padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center}
+#yr{font:600 50px/1 "Saira Semi Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--ink)}
+#cap{grid-column:1/-1;min-height:102px;display:grid;align-content:start;gap:2px}
+#cap h2{font-size:21px}
+#cap p{margin:0;font-size:15.5px;line-height:1.55;text-wrap:pretty}
+#cap a{font-size:13.5px;color:var(--soft);justify-self:start;padding:3px 0}
+#cap .tag{display:inline-block;font:600 13px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;padding:0 7px;margin-right:8px;border-radius:4px;vertical-align:3px;background:#d93a20;color:#fff}
+#cap .tag.n{background:#f6bd3a;color:#2b2208}#cap .tag.b{background:var(--ink);color:var(--panel)}
+#ctl{display:flex;align-items:center;gap:4px;margin-right:-6px;grid-column:2;grid-row:1}
+#ctl button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#play{background:var(--red);color:var(--onred);width:52px!important;height:52px!important}
+#ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#play svg{fill:currentColor;stroke-width:1.5}
+#tl{position:relative;touch-action:none;cursor:ew-resize;height:74px;grid-column:1/-1;margin-left:58px}
+.lane{position:absolute;left:0;right:0;height:2px;background:var(--line)}
+.lane span{position:absolute;right:calc(100% + 8px);top:-9px;font-size:14px;line-height:20px;white-space:nowrap;color:var(--soft)}
+.lane i{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--c)}
+.lane i.past{background:var(--c)}
+#tick{position:absolute;left:0;right:0;bottom:0;height:18px;font-size:13px;line-height:18px;color:var(--soft)}
+#tick span{position:absolute;transform:translateX(-50%)}
+#s{position:absolute;left:0;right:0;top:0;width:100%;height:58px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+#s::-webkit-slider-runnable-track{height:58px;background:none}
+#s::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:58px;background:linear-gradient(var(--red),var(--red)) center/4px 100% no-repeat}
+#s::-moz-range-track{height:58px;background:none}
+#s::-moz-range-thumb{width:14px;height:58px;border:0;border-radius:0;background:linear-gradient(var(--red),var(--red)) center/4px 100% no-repeat}
+@media(min-width:860px){#top{background:radial-gradient(70% 170% at 0 0,var(--scrim) 34%,transparent 66%)}#panel{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 30px;padding:16px max(24px,calc((100% - 1240px)/2)) 14px}#yr{font-size:86px;min-width:186px}#cap{grid-column:2;grid-row:1;min-height:92px}#ctl{grid-column:3}#cap h2{font-size:26px}#cap p{font-size:16.5px;max-width:46em}#tl{margin-left:64px}}
+@media(max-height:700px){#top{padding-top:10px}#top p{display:none}#top h1{font-size:23px;line-height:44px}#yr{font-size:42px}}
+/* 橫放的手機：面板移到左欄，模型用右邊整個高度 */
+@media(max-height:560px) and (min-width:600px){#panel{inset:0 auto 0 0;width:min(340px,46%);grid-template-columns:minmax(0,1fr) auto;align-content:space-between;padding:8px 14px 8px;overflow-y:auto}#yr{font-size:38px;min-width:0}#ctl{grid-column:2}#cap{grid-column:1/-1;grid-row:auto}#cap h2{font-size:19px}#cap p{font-size:14.5px;line-height:1.5}#tl{grid-column:1/-1;margin-left:54px}#top{left:min(340px,46%);padding:8px 12px 20px;background:none;grid-template-columns:minmax(0,1fr) auto}#top>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#tabs{grid-column:1;grid-row:1}#about{grid-column:2;grid-row:1}}
+</style>
+  <section id="panel" aria-label="時間軸">
+    <output id="yr" for="s">1950</output>
+    <div id="cap" aria-live="polite"><h2 id="ct">一條中華路，兩個起點</h2><p id="cx">北端的西門町已是戲院與商店街；往南約 1.5 公里，日治練兵場兼機場的「南機場」還是草地和菜園。</p></div>
+    <div id="ctl"><button type="button" id="prev" aria-label="上一個事件"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="play" aria-label="播放導覽"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button type="button" id="next" aria-label="下一個事件"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="tl"><div class="lane" id="lx" style="top:20px;--c:var(--red)"><span>西門町</span></div><div class="lane" id="ln" style="top:46px;--c:var(--yel)"><span>南機場</span></div><div id="tick"></div><input id="s" type="range" min="1950" max="2026.95" step="0.05" value="1950" aria-label="年份"></div>
+  </section>
+</main>
+
+<style>
+#info{width:min(760px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border:0;padding:0;background:var(--panel);color:var(--ink);overflow-y:auto}
+#info::backdrop{background:#04161b99}
+#info .in{padding:20px 20px 48px;display:grid;gap:22px}
+#info header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#info h2{font-size:30px}#info h3{font-size:22px;margin-bottom:6px}
+#info p{margin:0 0 8px;max-width:42em}
+#close{height:44px;padding:0 16px;border-radius:22px;background:var(--tint)}
+#key{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+#key li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+#key i{height:22px;margin-top:2px;border-radius:4px}
+#log{list-style:none;margin:0;padding:0}
+#log li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}
+#log b{font:600 24px/1.3 "Saira Semi Condensed","Arial Narrow",sans-serif}
+#log strong{font-weight:600}#log p{font-size:15.5px;margin:2px 0}#log a,#refs a{color:var(--ink);font-size:14.5px;overflow-wrap:anywhere}
+#log small{font-size:13.5px;color:var(--soft)}
+#refs{margin:0;padding-left:1.2em}#refs li{margin:4px 0}
+</style>
+<dialog id="info" aria-labelledby="it"><div class="in">
+  <header><h2 id="it">怎麼讀這座模型</h2><button type="button" id="close">關閉</button></header>
+  <section><ul id="key">
+    <li><i style="background:#d93a20"></i><span>紅：商場、百貨、戲院，集中在北端。</span></li>
+    <li><i style="background:#f6bd3a"></i><span>黃：整宅與國宅，集中在南端。淺黃的國盛、國輝、中正國宅，年代由空照推估。</span></li>
+    <li><i style="background:#e4dfd3;border:1px solid #b9b2a2"></i><span>米白：一般樓房。約 1,000 棟照現況圖資的輪廓建，其餘約 2,700 棟由程式在街廓裡補上。建成年代由樓層數與空照推估，只表示街區的密度和高度，不能當單棟屋齡看。</span></li>
+    <li><i style="background:#efa24f"></i><span>橘：施工中的工地，例如捷運、地下街和都更基地。</span></li>
+    <li><i style="background:#a8988d"></i><span>灰褐斜頂：戰後初期的低矮老屋。</span></li>
+    <li><i style="background:#c79a63"></i><span>牛皮色：棚屋、違建與眷舍。它和灰褐老屋合計約 6,000 棟，由程式依空照裡有房子的範圍補上，不是逐棟測繪。</span></li>
+  </ul></section>
+  <section><h3>資料怎麼來的</h3>
+    <p>道路、河岸和約 1,190 棟現況建物的輪廓來自 OpenStreetMap。1950 到 1980 年的田地、草地、球道、水塘、眷舍、鐵道棚屋和中華商場的位置，對照中央研究院 1948、1956、1963、1974、1980 年空照描出。</p>
+    <p>高度放大 1.35 倍，方便在手機上辨識。中華商場八棟的分界依橫向路口推定；國光、國興國宅的完工年由實價登錄屋齡回推；日新戲院的起訖年份與夜市成形的年代為約略值。樹木、招牌和攤棚都是示意。</p>
+    <p>行政區上，南機場一期整宅在中正區；青年公園、國光國宅與青年國宅在萬華區。一期的戶數各家說法不一，這裡只採用棟數與樓層；單元三有「兩棟」和「一幢四棟」兩種寫法，這裡只寫樓層。</p></section>
+  <section><h3>年表</h3><ol id="log"></ol></section>
+  <section><h3>參考資料</h3><ul id="refs"></ul><p style="margin-top:10px">圖資 © OpenStreetMap 貢獻者（ODbL）。中山堂、捷運西門站、六號彩虹與馬場町紀念公園的年份為通行資料，未另附連結。</p></section>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i), REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- 資料來源 ---------- */
+const SRC={
+ sinica:['中央研究院臺北市百年歷史地圖（1948 到 1980 年空照）','https://gissrv4.sinica.edu.tw/gis/taipei.aspx'],
+ osm:['OpenStreetMap（現況建物、道路、河岸）','https://www.openstreetmap.org/copyright'],
+ tnl:['關鍵評論網（中華商場的興建）','https://www.thenewslens.com/article/150465'],
+ edh:['早安健康（中華商場）','https://edh.tw/article/10062'],
+ gvm:['城市學（鐵路地下化與中華商場拆除）','https://city.gvm.com.tw/article/70913'],
+ tnl2:['關鍵評論網（西門町的起落）','https://www.thenewslens.com/feature/taipei-story/8295'],
+ dept:['遠見（西門町老百貨）','https://www.gvm.com.tw/article/104710'],
+ wan:['城市學（萬年大樓）','https://city.gvm.com.tw/article/60944'],
+ feds:['中時新聞網（遠百寶慶店）','https://www.chinatimes.com/realtimenews/20230531001718-260405'],
+ lion:['聯合新聞網（獅子林）','https://udn.com/news/story/120910/7089183'],
+ lai:['早安健康（來來百貨）','https://edh.tw/articles/0di0ARM'],
+ red:['聯合新聞網（西門紅樓）','https://udn.com/news/story/120910/7754853'],
+ redev:['城市學（西門町改建案）','https://city.gvm.com.tw/article/104752'],
+ hao:['FTNN（豪華影城結束營業）','https://www.ftnn.com.tw/news/561365'],
+ nw:['工商時報（新世界大樓標售）','https://www.ctee.com.tw/news/20261202700655-430602'],
+ wiki:['維基百科（青年公園）','https://zh.wikipedia.org/zh-tw/%E9%9D%92%E5%B9%B4%E5%85%AC%E5%9C%92_(%E8%87%BA%E5%8C%97%E5%B8%82)'],
+ voc:['方格子（南機場公寓的來歷）','https://vocus.cc/article/5a1217e8eceaed97b4025fe6'],
+ ctee:['工商時報（南機場整宅）','https://www.ctee.com.tw/news/20240915700007-430602'],
+ hf:['HouseFeel（南機場公寓與都更）','https://www.housefeel.com.tw/article/%E5%8D%97%E6%A9%9F%E5%A0%B4-%E5%8D%97%E6%A9%9F%E5%A0%B4%E5%A4%9C%E5%B8%82-%E5%8D%97%E6%A9%9F%E5%A0%B4%E5%85%AC%E5%AF%93-%E5%8D%97%E6%A9%9F%E5%A0%B4%E9%83%BD%E6%9B%B4/'],
+ gg:['信義房屋（國光國宅屋齡）','https://www.sinyi.com.tw/communitylist/communityinfo/0008654'],
+ gx:['信義房屋（國興國宅屋齡）','https://www.sinyi.com.tw/communitylist/communityinfo/0008653'],
+ qn:['Dcard（青年國宅看屋資料）','https://www.dcard.tw/f/house_purchase/p/256487966'],
+ udd:['臺北市都市發展局（單元三簽約）','https://udd.gov.taipei/events/fhqekzq-20396'],
+ et:['ETtoday 房產雲（單元四簽約）','https://house.ettoday.net/news/3263456'],
+ mrt:['中時新聞網（捷運廈安站進度）','https://www.chinatimes.com/realtimenews/20261208003989-260405']
+};
+/* ---------- 導覽章節：y 年份、z 地點、v 視角、l 強調的標籤 ---------- */
+const CH=[
+ {y:1950,z:'b',v:'all',l:['farm','kokusai'],t:'一條中華路，兩個起點',x:'北端的西門町已是戲院與商店街；往南約 1.5 公里，日治練兵場兼機場的「南機場」還是草地和菜園。',s:['sinica','hf']},
+ {y:1953.95,z:'n',v:'park',l:['golf','vill'],t:'練兵場變高爾夫球場',x:'1953 年台北鄉村俱樂部與國防部合作設球場。1956 年空照已看得到一道道球道，北側排著整齊的眷舍。',s:['wiki','sinica']},
+ {y:1956,z:'x',v:'rail',l:['shackx','rail'],t:'鐵道兩側擠滿棚屋',x:'1949 年底後人口湧入，中華路鐵路兩旁搭滿竹棚，直到 1959 年政府決定整頓。',s:['tnl','sinica']},
+ {y:1961.6,z:'x',v:'rail',l:['market'],t:'中華商場落成',x:'八棟三層樓沿鐵路一字排開，取代棚屋，可容 1,644 個租戶。',s:['tnl','edh']},
+ {y:1963.6,z:'n',v:'n',l:['shackn','pond'],t:'風災與火災',x:'南機場違建愈蓋愈密。1959 到 1962 年五次颱風毀損一千多棟，1963 年兩場火災又燒掉約 120 戶，政府改採「先蓋後拆」。',s:['voc']},
+ {y:1964.95,z:'n',v:'p1',l:['p1'],t:'一期整宅啟用',x:'十一棟五層公寓，戶戶有沖水馬桶。白色旋轉樓梯的中央，原本是垃圾投放管道。',s:['ctee','hf']},
+ {y:1972.9,z:'n',v:'p1',l:['p2','p3'],t:'整宅一路蓋到三期',x:'二期 1967 年動工，579 戶圍著中庭；三期 1971 年動工，六層、262 戶。',s:['hf']},
+ {y:1973.95,z:'x',v:'core',l:['wan','today','feds'],t:'西門町的黃金年代',x:'今日百貨（1968）、遠百寶慶店（1972）、萬年大樓（1973）接連開幕，天橋把商場和街區接在一起。',s:['dept','feds','wan','tnl']},
+ {y:1977.95,z:'n',v:'park',l:['yp'],t:'球場變成青年公園',x:'市府 1974 年接管球場，1977 年 9 月公園完工，約 24.7 公頃。河岸的棚屋也在這幾年消失。',s:['wiki','sinica']},
+ {y:1979.7,z:'x',v:'film',l:['lion','lai'],t:'獅子林開業',x:'東本願寺舊址蓋起十層樓的獅子林，裡面有四間戲院。百貨和電影街連成一片。',s:['lion','lai']},
+ {y:1987.6,z:'n',v:'n',l:['qn','gg','gx'],t:'眷舍與違建換成國宅',x:'國光（約 1979）、國興（約 1982）之後，青年國宅在 1987 年 3 月完工：35 棟 12 層、1,723 戶。',s:['gg','gx','qn']},
+ {y:1989.9,z:'x',v:'rail',l:['rail2'],t:'火車鑽進地下',x:'鐵路地下化 1983 年 7 月動工、1989 年 9 月完工，中華路的地面從此沒有火車。',s:['gvm']},
+ {y:1992.95,z:'x',v:'rail',l:['gone'],t:'中華商場拆除',x:'1992 年 10 月 20 日起由北往南一棟一棟拆，30 日全部夷平，那條紅線從模型上消失。',s:['gvm']},
+ {y:2001.6,z:'x',v:'core',l:['mrt','ped'],t:'捷運、徒步區、林蔭大道',x:'1999 年底捷運西門站通車，街區改成行人徒步區；2001 年中華路重整為 70 到 80 公尺寬的林蔭大道。',s:['tnl2','gvm']},
+ {y:2024.7,z:'x',v:'film',l:['feds2','rixin'],t:'老百貨、老戲院退場',x:'遠百寶慶店 2023 年熄燈重建，日新戲院拆除後規劃 23 層大樓，豪華戲院也在 2026 年 5 月底結束營業。',s:['redev','hao']},
+ {y:2026.8,z:'n',v:'p1',l:['p1','xiaan'],t:'整宅等著重生',x:'單元三（14 層）2024 年簽約，單元四（兩棟 24 層）2026 年 10 月簽約；旁邊的捷運廈安站目標 2027 年底完工。',s:['udd','et','mrt']},
+ {y:2026.95,z:'b',v:'all',l:['redhouse','yp','p1'],t:'七十六年之後',x:'同一條中華路，北端不斷換上新的消費舞台，南端從收容、安置走到都更。拖曳時間軸，自己比對看看。',s:['osm','sinica']}
+];
+/* ---------- 標籤：[id,名稱,x,y,高,起,迄,類別,重要度,說明,來源] ---------- */
+const LB=[
+ ['farm','菜園與水田',470,930,4,0,1955.5,'park',3,'1948 年空照裡，今天的一期整宅和周邊國宅都還是一塊塊農地。','sinica'],
+ ['grass','南機場草地',640,400,2,0,1952.7,'park',3,'日治時期的練兵場，也當備用機場使用。','hf'],
+ ['golf','高爾夫球場',690,360,4,1953,1975,'park',3,'1953 年設立，1974 年由台北市政府接管。球道位置依空照描繪。','wiki'],
+ ['vill','眷舍',485,830,5,1953,1967,'',2,'1956 年空照可見一排排整齊的長條房舍。','sinica'],
+ ['pond','水塘',855,730,2,0,1966,'rail',1,'1956、1963 年空照中的水塘，後來填平。','sinica'],
+ ['shackn','違建聚落',665,690,5,1957.5,1982.5,'',3,'1959 到 1962 年五次颱風毀損一千多棟，1963 年兩場火災又燒掉約 120 戶。範圍依空照補上。','voc'],
+ ['bank','河岸棚屋',805,120,4,1958,1975.8,'',1,'1974 年空照裡沿新店溪畔成排的房子，到 1980 年空照已經不見。','sinica'],
+ ['p1','南機場一期整宅',700,975,20,1964.3,9999,'home',4,'1964 年啟用，十一棟五層。單元三、單元四已簽約都更，2026 年底建物仍在。','hf'],
+ ['p2','二期（忠恕社區）',572,1024,20,1968.2,9999,'home',2,'1967 年動工，579 戶圍著中庭。','hf'],
+ ['p3','三期',632,1072,23,1972.2,9999,'home',1,'1971 年動工，六層、262 戶。','hf'],
+ ['night','南機場夜市',772,934,6,1978,9999,'home',2,'夾在一期整宅之間的中華路二段 307 巷。攤棚為示意，成形年代為約略值。','hf'],
+ ['yp','青年公園',690,330,4,1977.5,9999,'park',4,'1977 年 9 月完工，約 24.7 公頃，前身是高爾夫球場。','wiki'],
+ ['gg','國光國宅',940,590,46,1979,9999,'home',2,'依實價登錄屋齡回推，約 1979 年完工。','gg'],
+ ['gx','國興國宅',1062,395,46,1982.2,9999,'home',2,'依實價登錄屋齡回推，約 1982 年完工。','gx'],
+ ['qn','青年國宅',650,690,46,1986.9,9999,'home',3,'1987 年 3 月完工，35 棟 12 層、1,723 戶。','qn'],
+ ['mc','馬場町紀念公園',620,-90,4,2000.4,9999,'park',2,'1950 年代白色恐怖時期的刑場，2000 年闢為紀念公園。',''],
+ ['xiaan','捷運廈安站施工中',735,1137,14,2015.8,9999,'rail',2,'萬大線車站。第一期工程到 2026 年 11 月底進度 88.2%，目標 2027 年底完工。','mrt'],
+ ['shackx','鐵道棚屋',942,2330,8,1949.9,1959.6,'',3,'1949 年底後沿中華路鐵路兩側搭起，1959 年起整頓，原地改建中華商場。','tnl'],
+ ['rail','縱貫鐵路',892,2180,6,0,1983.4,'rail',2,'火車從西門町門口開過，到 1989 年才走入地下。','gvm'],
+ ['rail2','鐵路地下化',892,2180,6,1983.5,1991,'rail',3,'1983 年 7 月動工，1989 年 9 月完工。','gvm'],
+ ['market','中華商場',1018,2590,14,1961,1992.7,'fun',4,'1961 年落成，八棟以忠孝仁愛信義和平命名，可容 1,644 個租戶。各棟分界依橫向路口推定。','tnl'],
+ ['gone','中華商場舊址',1018,2590,3,1992.75,1999,'fun',3,'1992 年 10 月 20 日到 30 日，八棟全部拆除。','gvm'],
+ ['neon','霓虹燈塔',941,2296,30,1964.2,1985.3,'fun',1,'商場樓頂的巨型霓虹廣告。形狀與位置為示意。','tnl'],
+ ['redhouse','西門紅樓',843,2426,20,0,9999,'old',4,'1908 年落成的市場，戰後當過戲院，今天是文創與市集據點。','red'],
+ ['kokusai','國際戲院',747,2593,16,0,1970.7,'fun',2,'日治時期就有的戲院，原址後來蓋起萬年大樓。','wan'],
+ ['wan','萬年大樓',747,2593,38,1973.3,9999,'fun',3,'1973 年開幕，原址是國際戲院。','wan'],
+ ['today','今日百貨',693,2610,42,1968.6,1997.2,'fun',3,'1968 年開幕，頂樓曾有遊樂場，1997 年後改為誠品西門店。','dept'],
+ ['eslite','誠品西門店',693,2610,30,1997.4,9999,'fun',2,'原今日百貨。','dept'],
+ ['lai','來來百貨',732,2781,38,1978.2,2003.5,'fun',2,'1970 年代末開幕的老百貨，2003 年結束營業。','lai'],
+ ['lion','獅子林',795,2790,38,1978.9,9999,'fun',3,'1979 年開業，十層樓，原址是東本願寺。','lion'],
+ ['newworld','新世界大樓',891,2523,34,1969.1,9999,'fun',2,'前身是日治時期的新世界館。屋齡 57 年，2026 年底公開標售。','nw'],
+ ['feds','遠百寶慶店',1063,2361,32,1972,2023.4,'fun',2,'1972 年開幕，2023 年熄燈，原址重建。','feds'],
+ ['feds2','遠百寶慶店重建中',1063,2361,40,2023.9,9999,'fun',2,'2023 年熄燈後原址重建。','redev'],
+ ['hao','豪華大戲院',553,2825,20,1965,2026.4,'fun',2,'1965 年開幕，後來是 in89 豪華影城，2026 年 5 月 31 日結束營業。','hao'],
+ ['rixin','日新戲院重建中',597,2817,40,2022.3,9999,'fun',2,'老戲院已拆，規劃 23 層大樓。','redev'],
+ ['zs','中山堂',1114,2564,26,0,9999,'old',2,'1936 年完工的臺北公會堂。',''],
+ ['mrt','捷運西門站',990,2462,8,1999.95,9999,'rail',3,'1999 年底通車。',''],
+ ['ped','行人徒步區',905,2715,5,1999.5,9999,'fun',3,'捷運通車前後規劃的徒步街區。','tnl2'],
+ ['rainbow','六號彩虹',930,2470,3,2019.5,9999,'fun',1,'2019 年塗上的彩虹地景。','']
+];
+/* ---------- 視角：地面範圍 [x0,x1,y0,y1]、朝向、俯角 ---------- */
+const VIEW={all:[180,1190,-330,3150,352,57],x:[560,1180,2170,2960,338,46],n:[350,1120,120,1130,12,47],core:[700,1130,2300,2700,335,50],rail:[800,1160,2020,2960,344,52],film:[520,960,2520,2900,338,48],p1:[520,920,850,1130,28,48],park:[400,1040,-60,900,8,48]};
+const DOCK={all:[180,1190,-330,3150,284,47]};
+
+/* ---------- three ---------- */
+const CX=685,CY=1400,VE=1.35,cv=$('c');
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){}
+if(!R){$('loadt').textContent='這個瀏覽器無法顯示 3D 畫面。請點右上角「說明」閱讀年表。'}
+const U={year:{value:1950},night:{value:0}};
+const L=h=>{const c=new THREE.Color(h).convertSRGBToLinear();return[c.r,c.g,c.b]};
+const PAL={board:'#d9d1c1',side:'#b9ae9a',f0:'#8fa46c',f1:'#adbd7c',f2:'#c8d093',f3:'#dedcab',grass:'#9ab36d',path:'#e9e0c5',golf:'#6d9a57',fair:'#a8cb7c',park:'#7db162',lawn:'#a6cc7f',sand:'#e3cf9d',water:'#58aebd',pool:'#62c4e2',yard:'#d3dcc0',plaza:'#ece6da',dirt:'#cbb189',road:'#f7f4ec',bed:'#8c8177',dig:'#efa24f',ped:'#f3b3a0',r1:'#e4322b',r2:'#f28c1e',r3:'#f7d51d',r4:'#2f9e49',r5:'#2b62b5',r6:'#7a3d99'};
+/* type → [牆, 頂, 立面樣式] */
+const TY=[['#dfd3c2','#a8988d',0],['#d2ae7e','#b58a57',0],['#e8dac3','#b9a493',0],['#eeeae1','#ddd7ca',1],['#f4b935','#df9f1c',1],['#f7d687','#eac263',1],['#e2452a','#c23520',2],['#a7493b','#7d372d',3],['#e3e7e3','#b8c8ca',1],['#e9ecdf','#c3d1ab',0],['#d9d6cd','#cdd5d6',0]];
+const G_COMMON=`uniform float uYear;varying vec4 vW;varying vec3 vC;varying float vK;varying float vG;varying float vTop;
+float grow(vec2 t){float a=t.x<1949.9?1.:smoothstep(t.x-.8,t.x+.12,uYear);return a*(1.-smoothstep(t.y-.32,t.y+.06,uYear));}
+`;
+const F_COMMON=`uniform float uNight;varying vec4 vW;varying vec3 vC;varying float vK;varying float vG;varying float vTop;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+`;
+const F_COLOR=`diffuseColor.rgb=vC;vec3 em=vec3(0.);
+if(vW.z>.5){diffuseColor.rgb*=mix(.74,1.,smoothstep(0.,10.,vW.y));
+ if(vK>.5&&vK<3.5){vec2 q=vec2(vW.x/(vK>1.5?4.2:3.1),vW.y/3.3);vec2 f=fract(q),w=fwidth(q);float fd=1.-smoothstep(.3,.75,max(w.x,w.y));
+  float shop=step(vW.y,3.3);float win=vK>1.5&&vK<2.5?mix(step(.5,f.y)*step(f.y,.8),step(.06,f.x)*step(f.x,.94)*step(f.y,.74),shop):step(.22,f.x)*step(f.x,.78)*step(.34,f.y)*step(f.y,.8);
+  win*=step(vW.y,vTop-1.2);float av=vK>1.5&&vK<2.5?.3:.26;float m=mix(av,win,fd);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.4,.46,.5),m*.72);
+  float r=h21(floor(q)+floor(vW.w*97.));em=vec3(1.,.7,.34)*mix(av*.34,win*step(.62,r),fd);}
+ else if(vK>4.5&&vK<5.5){float s=fract(vW.x/14.+vW.y/3.3);diffuseColor.rgb*=s<.3?.6:1.;em=vec3(.16,.15,.13);}
+ else if(vK>5.5&&vK<6.5){em=vC*1.3;}
+ else if(vK>6.5){float s=fract((vW.x+vW.y)/5.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92),step(.5,s));}
+}else if(vK>5.5&&vK<6.5)em=vC*.6;
+`;
+function patch(m,normalCode,posCode,extra){
+ m.onBeforeCompile=s=>{s.uniforms.uYear=U.year;s.uniforms.uNight=U.night;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+G_COMMON+extra).replace('#include <beginnormal_vertex>',normalCode).replace('#include <begin_vertex>',posCode).replace('#include <project_vertex>','#include <project_vertex>\nif(vG<.004)gl_Position=vec4(2.,2.,2.,1.);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+F_COMMON).replace('#include <color_fragment>',m.userData.flat?'diffuseColor.rgb=vC;diffuseColor.a*=vG;vec3 em=vec3(0.);':F_COLOR).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=em*uNight;')};
+ m.customProgramCacheKey=()=>posCode+(m.userData.flat||'');return m}
+const I_ATTR='attribute vec4 iA;attribute vec4 iB;attribute vec3 iT;attribute vec3 iC;attribute vec3 iR;\n';
+const I_NOR=`vec3 nl=normalize(vec3(normal.x/iA.z,normal.y/iB.z,normal.z/iA.w));vec3 objectNormal=vec3(nl.x*iB.x+nl.z*iB.y,nl.y,-nl.x*iB.y+nl.z*iB.x);`;
+const I_POS=`vG=grow(iT.xy);float lx=position.x*iA.z,lz=position.z*iA.w;vec3 transformed=vec3(iA.x+lx*iB.x+lz*iB.y,position.y*iB.z*vG,iA.y-lx*iB.y+lz*iB.x);
+float up=step(.35,normal.y);vW=vec4(abs(normal.x)>.5?lz:lx,position.y*iB.z,1.-up,iT.z);vC=mix(iC,iR,up);vK=iB.w;vTop=iB.z;`;
+const S_ATTR='attribute vec3 aC;attribute vec2 aT;attribute vec4 aW;attribute float aH;\n';
+const S_POS='vG=grow(aT);vec3 transformed=vec3(position.x,position.y*vG,position.z);vW=vec4(aW.xyz,.37);vC=aC;vK=aW.w;vTop=aH;';
+const FL_ATTR='attribute vec3 aC;attribute vec2 aT;\n';
+const FL_POS='vG=grow(aT);vec3 transformed=position;vW=vec4(0.);vC=aC;vK=0.;vTop=0.;';
+const NN='#include <beginnormal_vertex>';
+const lam=o=>new THREE.MeshLambertMaterial(o);
+function shadowed(mesh,attr,pos){mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.customDepthMaterial=patch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),NN,pos,attr);return mesh}
+
+const scene=new THREE.Scene(),root=new THREE.Group();root.scale.y=VE;scene.add(root);
+const cam=new THREE.PerspectiveCamera(30,1,20,20000);
+const hemi=new THREE.HemisphereLight(0xffffff,0xb9a98c,.72),sun=new THREE.DirectionalLight(0xfff3df,.78);
+scene.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=1.2;
+const SUN=new THREE.Vector3(-.52,1.02,.62).normalize();
+const X=x=>x-CX,Z=y=>CY-y;
+
+/* ---------- 合併實體（不規則輪廓與地標） ---------- */
+const S={p:[],n:[],c:[],t:[],w:[],h:[]};
+function tri(a,b,c,n,col,t,wa,wb,wc,k,h,wall){for(const [q,w] of[[a,wa],[b,wb],[c,wc]]){S.p.push(...q);S.n.push(...n);S.c.push(...col);S.t.push(...t);S.w.push(w[0],w[1],wall,k);S.h.push(h)}}
+function prism(P,h,wall,roof,b,e,k=1,base=0){ /* P:[[x,y]..] 公尺 */
+ let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});if(A<0)P=P.slice().reverse();
+ const cw=L(wall),cr=L(roof),t=[b,e];let u=0;
+ P.forEach((p,i)=>{const q=P[(i+1)%P.length],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);if(len<.05)return;const n=[dy/len,0,dx/len];
+  const a=[X(p[0]),base,Z(p[1])],c=[X(q[0]),base,Z(q[1])],a2=[a[0],h,a[2]],c2=[c[0],h,c[2]];
+  tri(a,c,c2,n,cw,t,[u,base],[u+len,base],[u+len,h],k,h,1);tri(a,c2,a2,n,cw,t,[u,base],[u+len,h],[u,h],k,h,1);u+=len});
+ const V=P.map(p=>new THREE.Vector2(p[0],p[1]));for(const f of THREE.ShapeUtils.triangulateShape(V,[])){const q=f.map(i=>[X(P[i][0]),h,Z(P[i][1])]);tri(q[0],q[1],q[2],[0,1,0],cr,t,[0,0],[0,0],[0,0],k===6?6:0,h,0)}}
+const rot=(x,y,w,d,a)=>{const r=a*Math.PI/180,s=Math.sin(r),c=Math.cos(r);return[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([i,j])=>[x+i*w*s+j*d*c,y+i*w*c-j*d*s])};
+const box=(x,y,w,d,a,h,wall,roof,b,e,k=1,base=0)=>prism(rot(x,y,w,d,a),h,wall,roof,b,e,k,base);
+const ngon=(x,y,r,n,a0=0)=>Array.from({length:n},(_,i)=>{const a=a0+i/n*Math.PI*2;return[x+r*Math.cos(a),y+r*Math.sin(a)]});
+function cone(P,cx,cy,h0,h1,col,b,e){const c=L(col);let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});if(A<0)P=P.slice().reverse();P.forEach((p,i)=>{const q=P[(i+1)%P.length],a=[X(p[0]),h0,Z(p[1])],d=[X(q[0]),h0,Z(q[1])],o=[X(cx),h1,Z(cy)];const u=new THREE.Vector3(...d).sub(new THREE.Vector3(...a)),v=new THREE.Vector3(...o).sub(new THREE.Vector3(...a)),n=u.cross(v).normalize();tri(a,d,o,[n.x,n.y,n.z],c,[b,e],[0,0],[0,0],[0,0],0,h1,0)})}
+function crane(x,y,h,a,b,e){box(x,y,2.4,2.4,a,h,'#f0a020','#f0a020',b,e,0);box(x+14*Math.sin(a*Math.PI/180),y+14*Math.cos(a*Math.PI/180),44,1.8,a,h+2,'#f0a020','#f0a020',b,e,0,h)}
+const xm=y=>968+.2615*(y-2400);
+function landmarks(){
+ /* 中華商場八棟，由北往南拆 */
+ [[2884,2994],[2788,2862],[2692,2766],[2502,2668],[2275,2424],[2134,2251],[2016,2110],[1898,2004]].forEach(([a,b],i)=>{const m=(a+b)/2,len=(b-a)/.967,e=1992.62+i*.03;
+  box(xm(m),m,len,13,14.65,10.6,'#e2452a','#d9cdbd',1961.2,e,2);
+  for(let k=0;k<Math.max(1,Math.round(len/36));k++){const yy=a+(k+.5)*(b-a)/Math.max(1,Math.round(len/36));box(xm(yy)-3,yy,13,1.2,14.65,17.5,['#f7f4ec','#2f77b8','#f6bd3a','#e2452a'][(i+k)%4],'#f7f4ec',1964.4,1985.2,6,10.6)}});
+ box(xm(2291),2291,6,6,14.65,27,'#2f77b8','#f7f4ec',1964.3,1985.3,6,10.6);
+ /* 鐵軌 */
+ for(const [P,e,off] of[[RAIL,1989.6,[-3.4,-1.9,1.9,3.4]],[XD,1965.2,[-.8,.8]]])for(let i=0;i<P.length-1;i++){const [a,c]=[P[i],P[i+1]],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy),an=Math.atan2(dx,dy)*180/Math.PI;for(const o of off)box((a[0]+c[0])/2+o*dy/l,(a[1]+c[1])/2-o*dx/l,l+.6,.45,an,.45,'#d9d4cb','#efebe3',0,e,0)}
+ /* 天橋 */
+ for(const [y,b] of[[2872,1971.5],[2777,1971.5],[2680,1971.5],[2508,1969.5],[2424,1969.5]]){box(xm(y)-10,y,4.4,88,14.65,6.6,'#cfd9dc','#e6ecec',b,1992.6,0,5.3);for(const o of[-50,-20,14,30])box(xm(y)+o,y,1.6,1.6,14.65,5.3,'#aab7bb','#aab7bb',b,1992.6,0)}
+ /* 西門紅樓八角堂 */
+ const o8=ngon(843,2426,12.5,8,Math.PI/8+.25);prism(o8,12.5,'#b24a3a','#7d372d',1908,9999,3);cone(ngon(843,2426,14,8,Math.PI/8+.25),843,2426,12.5,20,'#6f7f78',1908,9999);
+ /* 中山堂量體、國際戲院、新世界館、東本願寺 */
+ box(1112,2566,58,40,100,22,'#b9806a','#8d5d4c',1936,9999,3);box(747,2593,34,36,14,15,'#d96a55','#a5473a',1935,1970.8,0);box(891,2523,34,34,37,14,'#d96a55','#a5473a',1920,1967.5,0);
+ box(795,2786,46,40,14,13,'#cdb9a4','#6e6a66',1936,1976.6,0);cone(rot(795,2786,50,44,14),795,2786,13,24,'#5f6a68',1936,1976.6);
+ /* 今日百貨頂樓遊樂場 */
+ for(let i=0;i<20;i++){const t=i/20*6.283,r=9;box(693+Math.cos(t)*r*.25,2610+Math.cos(t)*r*.97,3.1,1.2,14,27.6+10+Math.sin(t)*r+1.2,'#f6bd3a','#f6bd3a',1969,1990,0,27.6+10+Math.sin(t)*r)}
+ /* 遠百寶慶店與工地、日新戲院與工地 */
+ box(1063,2361,58,56,14.6,30,'#e2452a','#c23520',1972.3,2023.6,2);box(1063,2361,62,60,14.6,4.5,'#ef8a2c','#cbb189',2024.4,9999,7);crane(1052,2368,58,110,2024.6,9999);
+ box(597,2817,34,32,14,17,'#e2452a','#c23520',1963,2021.4,2);box(597,2817,36,34,14,4.5,'#ef8a2c','#cbb189',2022.4,9999,7);crane(600,2820,54,60,2022.8,9999);
+ /* 捷運西門站出入口 */
+ for(const [x,y] of[[958,2486],[1012,2462],[1026,2424],[946,2414],[1006,2516],[974,2424]])box(x,y,9,4.5,14.6,4.6,'#3f86c8','#cfe2ee',1999.9,9999,2);
+ /* 一期旋轉樓梯 */
+ for(const [x,y] of ST)prism(ngon(x,y,2.5,10),16.6,'#ffffff','#f1efe9',1964.7,9999,5);
+ /* 夜市攤棚 */
+ const cs=['#e2452a','#ffffff','#2f77b8','#ffffff','#f6bd3a'];for(let i=0;i<24;i++)for(const s of[-1,1]){const t=i/23,x=702+t*146,y=1004-t*138;box(x+s*4.3*.69,y+s*4.3*.73,3.6,3.2,133,3.1,cs[(i+(s>0?2:0))%5],cs[(i+(s>0?2:0))%5],1977,9999,0,.2)}
+ /* 廈安站工地 */
+ crane(742,1139,40,75,2016,9999);box(700,1129,60,14,75,3.4,'#ef8a2c','#cbb189',2015.4,9999,7);box(790,1152,44,14,75,3.4,'#ef8a2c','#cbb189',2015.4,9999,7);
+ /* 馬場町土丘 */
+ cone(ngon(640,-95,20,14),640,-95,0,6,'#8fbf6b',2000.7,9999);
+ /* 快速道路 */
+ const deck=(P,w,b)=>{for(let i=0;i<P.length-1;i++){const [a,c]=[P[i],P[i+1]],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy),an=Math.atan2(dx,dy)*180/Math.PI;box((a[0]+c[0])/2,(a[1]+c[1])/2,l+3,w,an,9,'#d3d8d6','#eef0ec',b,9999,0,7);for(let s=20;s<l;s+=42)box(a[0]+dx*s/l,a[1]+dy*s/l,2.4,w*.5,an,7,'#b7bebb','#b7bebb',b,9999,0)}};
+ deck([[224,2652],[246,2698],[269,2729],[551,2990],[715,3138]],16,1979);deck([[1186,343],[1061,308],[1009,282],[686,43],[560,-60],[430,-182]],16,1991);
+}
+/* ---------- 建構場景 ---------- */
+const ST=[[788.7,867.6],[779.3,878.4],[772.7,888],[728,881.3],[792.3,888],[783.7,898],[706.7,902.2],[805.7,882.6],[700.6,971.6],[691.4,982.4],[682.3,992.4],[702.7,991.6],[693.3,1002.4],[752.2,921.9],[743.8,932.1],[765.2,932.9],[756.8,943.1],[726.2,941.9],[717.8,952.1],[782.2,946.9],[773.8,957.1],[708.8,962.1],[737.2,951.9],[728.8,962.1],[749.2,960.9],[740.8,971.1],[720.8,971.1],[761.2,970.9],[752.8,981.1],[731.8,981.1],[743.8,991.1],[711.6,980.6],[722.6,989.6],[713.4,1000.4],[791.7,990.6],[804.2,897.9],[795.8,908.1],[824.7,898.6],[815.3,909.4],[807.7,918],[852.7,919.6],[835.3,939.4],[864.7,930.6],[848.3,949.4],[876.7,940.6],[860.3,960.4],[889.7,951.6],[815.3,962.4],[872.3,970.4],[827.3,972.4],[840.3,983.4],[823.7,978.6],[852.3,993.4],[807.3,997.4],[835.7,988.6],[669.3,1008.4],[680.3,1018.4],[660.2,1018.3],[700.7,1016.6],[691.3,1027.4],[671.2,1028.3],[647.3,1034.4],[682.2,1037.3],[658.3,1043.4],[638.2,1044.3],[702.8,1036.7],[693.2,1047.3],[669.3,1052.4],[649.2,1053.3],[680.4,1062.4],[660.2,1063.3],[671.2,1072.3],[733.6,998.6],[724.4,1009.4],[775.3,1009.4],[715.3,1020.4],[787.3,1020.4],[819.3,1008.4],[848.7,999.6],[831.3,1018.4],[800.3,1031.4],[812.3,1041.4]];
+const RAIL=[[1190,3068],[1145,3040],[1112,3003],[1088,2960],[1066,2906],[1067,2850],[949,2400],[813,1880],[822,1760],[790,1680],[735,1600],[685,1558],[608,1520],[303,1445],[180,1432]],XD=[[520,1492],[607,1463],[669,1430],[735,1373],[986,1028],[1120,865],[1190,812]];
+const rnd=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
+const unitBox=()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return strip(g.toNonIndexed(),(n)=>n[1]>-.5)};
+function strip(g,keep){const p=[],n=[],P=g.attributes.position.array,N=g.attributes.normal.array;for(let i=0;i<P.length;i+=9)if(keep([N[i],N[i+1],N[i+2]])){p.push(...P.slice(i,i+9));n.push(...N.slice(i,i+9))}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return o}
+function gable(){const y=.6,v=[],q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d),t=(a,b,c)=>v.push(...a,...b,...c),A=[-.5,0,.5],B=[.5,0,.5],C=[.5,0,-.5],D=[-.5,0,-.5],up=p=>[p[0],y,p[2]],r0=[-.5,1,0],r1=[.5,1,0];
+ q(A,B,up(B),up(A));q(C,D,up(D),up(C));q(B,C,up(C),up(B));q(D,A,up(A),up(D));t(up(B),up(C),r1);t(up(D),up(A),r0);q(up(A),up(B),r1,r0);q(up(C),up(D),r0,r1);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
+function inst(geo,rows){const n=rows.length,A=new Float32Array(n*4),B=new Float32Array(n*4),T=new Float32Array(n*3),C=new Float32Array(n*3),O=new Float32Array(n*3);
+ rows.forEach((r,i)=>{let [x,y,w,d,a,h,t,b,e]=r;const ty=TY[t],s=rnd(i,1),v=.93+rnd(i,2)*.12;if(t<3&&!(w>d*1.5)){[w,d]=[d,w];a+=90}
+  const q=a*Math.PI/180;A.set([X(x),Z(y),w,d],i*4);B.set([Math.sin(q),Math.cos(q),h/10,ty[2]],i*4);T.set([b,e,s],i*3);const n=t===3?TINT[Math.floor(s*5)]:TINT[0];C.set(CW[t].map((k,j)=>k*v*n[j]),i*3);O.set(CR[t].map((k,j)=>k*v*n[j]),i*3)});
+ const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',geo.attributes.position);g.setAttribute('normal',geo.attributes.normal);g.instanceCount=n;
+ for(const [k,arr,z] of[['iA',A,4],['iB',B,4],['iT',T,3],['iC',C,3],['iR',O,3]])g.setAttribute(k,new THREE.InstancedBufferAttribute(arr,z));
+ return shadowed(new THREE.Mesh(g,patch(lam(),I_NOR,I_POS,I_ATTR)),I_ATTR,I_POS)}
+const CW=TY.map(t=>L(t[0])),CR=TY.map(t=>L(t[1]));
+const TINT=[[1,1,1],[1.02,.985,.95],[.96,.985,1],[.98,.955,.93],[1,1,.965]];
+/* 屋頂樓梯間與水塔：高出屋頂一點的小方盒 */
+function roofs(rows){const o=[];rows.forEach((r,i)=>{const [x,y,w,d,a,h,t,b,e]=r;if(t<3||t===6||t>7||w<9||d<8||h<70||(t===4&&b===1964.6))return;const q=a*Math.PI/180,k=w*d>520?2:1;for(let j=0;j<k;j++){const u=(rnd(i,7+j)-.5)*(w-6),v=(rnd(i,9+j)-.5)*(d-5);o.push([x+u*Math.sin(q)+v*Math.cos(q),y+u*Math.cos(q)-v*Math.sin(q),3+rnd(i,11)*2.4,2.8+rnd(i,12)*1.6,a,h+19+rnd(i,13)*13,10,b,e])}});return o}
+const csv=t=>t.trim().split('\n').slice(1).map(l=>l.split(',').map(Number));
+let trains=[];
+function build(bt,gt,tt,ot){
+ const rows=csv(bt);const flatR=rows.filter(r=>r[6]>2);root.add(inst(unitBox(),flatR.concat(roofs(flatR))),inst(gable(),rows.filter(r=>r[6]<3)));
+ for(const q of JSON.parse(ot)){const P=[];for(let i=0;i<q.p.length;i+=2)P.push([q.p[i],q.p[i+1]]);const t={home:4,home2:5,fun:6,old:7,school:8,park:9}[q.k]??3;prism(P,q.k==='park'?4.5:q.k==='old'?(q.b<1920?7.5:14):q.f*3.3+1.2,TY[t][0],TY[t][1],q.b,9999,TY[t][2])}
+ landmarks();
+ const sg=new THREE.BufferGeometry();for(const [k,a,z] of[['position',S.p,3],['normal',S.n,3],['aC',S.c,3],['aT',S.t,2],['aW',S.w,4],['aH',S.h,1]])sg.setAttribute(k,new THREE.Float32BufferAttribute(a,z));
+ root.add(shadowed(new THREE.Mesh(sg,patch(lam(),NN,S_POS,S_ATTR)),S_ATTR,S_POS));
+ /* 地面 */
+ const fp=[],fc=[],ft=[],fn=[];for(const g of JSON.parse(gt)){const V=[];for(let i=0;i<g.p.length;i+=2)V.push(new THREE.Vector2(g.p[i],g.p[i+1]));if(THREE.ShapeUtils.area(V)<0)V.reverse();const c=L(PAL[g.c]||'#ff00ff');for(const f of THREE.ShapeUtils.triangulateShape(V,[]))for(const i of f){fp.push(X(V[i].x),0,Z(V[i].y));fc.push(...c);ft.push(g.b,g.e);fn.push(0,1,0)}}
+ const fg=new THREE.BufferGeometry();for(const [k,a,z] of[['position',fp,3],['normal',fn,3],['aC',fc,3],['aT',ft,2]])fg.setAttribute(k,new THREE.Float32BufferAttribute(a,z));
+ const fm=lam({transparent:true,depthWrite:false,side:THREE.DoubleSide});fm.userData.flat='f';const flat=new THREE.Mesh(fg,patch(fm,NN,FL_POS,FL_ATTR));flat.receiveShadow=true;flat.frustumCulled=false;root.add(flat);
+ const bm=new THREE.Mesh(new THREE.BoxGeometry(1016,30,3486),[lam({color:0}),lam({color:0}),lam({color:0}),lam({color:0}),lam({color:0}),lam({color:0})]);bm.material.forEach((m,i)=>m.color.setRGB(...L(i===2?PAL.board:PAL.side)));bm.position.set(X(685),-15.5,Z(1410));bm.receiveShadow=true;root.add(bm);
+ /* 桌面陰影 */
+ const sc=document.createElement('canvas');sc.width=128;sc.height=384;const k=sc.getContext('2d');k.filter='blur(12px)';k.fillStyle='#00161c';k.fillRect(30,34,68,316);const st=new THREE.CanvasTexture(sc),sp=new THREE.Mesh(new THREE.PlaneGeometry(1016*128/68,3486*384/316),new THREE.MeshBasicMaterial({map:st,transparent:true,opacity:.55,depthWrite:false}));sp.rotation.x=-Math.PI/2;sp.position.set(X(720),-31,Z(1440));root.add(sp);
+ /* 樹 */
+ const tr=csv(tt),ico=new THREE.IcosahedronGeometry(1,0),tg=new THREE.InstancedBufferGeometry();const ig=ico.index?ico.toNonIndexed():ico;ig.computeVertexNormals();tg.setAttribute('position',ig.attributes.position);tg.setAttribute('normal',ig.attributes.normal);tg.instanceCount=tr.length;
+ const TA=new Float32Array(tr.length*4),TT=new Float32Array(tr.length*2);tr.forEach((r,i)=>{TA.set([X(r[0]),Z(r[1]),r[2]/10,rnd(i,5)],i*4);TT.set([r[3],r[4]],i*2)});tg.setAttribute('tA',new THREE.InstancedBufferAttribute(TA,4));tg.setAttribute('tT',new THREE.InstancedBufferAttribute(TT,2));
+ const ta='attribute vec4 tA;attribute vec2 tT;\n',tp='vG=grow(tT);vec3 transformed=position*tA.z*vec3(.95,1.05,.95)*vG;transformed.y+=tA.z*1.25*vG;transformed.x+=tA.x;transformed.z+=tA.y;vW=vec4(0.);vC=mix(vec3(.09,.25,.07),vec3(.2,.42,.1),tA.w);vK=0.;vTop=0.;';
+ root.add(shadowed(new THREE.Mesh(tg,patch(lam(),NN,tp,ta)),ta,tp));
+ /* 火車 */
+ const mk=(path,n,end,col)=>{const len=[0];for(let i=1;i<path.length;i++)len.push(len[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const cars=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,4,17),lam());m.material.color.setRGB(...L(i?col:'#1d3f66'));m.receiveShadow=true;root.add(m);cars.push(m)}trains.push({path,len,cars,end,s:300,v:36})};
+ mk(RAIL,8,1989.6,'#2f77b8');mk(XD,4,1965.2,'#7d5a45');
+}
+function moveTrains(dt,y){let vis=false;for(const t of trains){const on=y<t.end;const L0=t.len[t.len.length-1];t.s=(t.s+t.v*dt)%(L0+500);t.cars.forEach((m,i)=>{const s=t.s-i*18.5;m.visible=on&&s>10&&s<L0-10;if(!m.visible)return;vis=true;let k=1;while(t.len[k]<s)k++;const a=t.path[k-1],b=t.path[k],f=(s-t.len[k-1])/(t.len[k]-t.len[k-1]);m.position.set(X(a[0]+(b[0]-a[0])*f),3,Z(a[1]+(b[1]-a[1])*f));m.rotation.y=Math.atan2(b[0]-a[0],-(b[1]-a[1]))})}return vis}
+
+/* ---------- 相機 ---------- */
+let W=1,H=1,ins={l:0,r:0,t:90,b:260};
+const C={x:0,z:0,d:4000,a:0,p:50},Q={...C};let fly=null;
+const TV=Math.tan(15*Math.PI/180);
+function basis(a,p){a*=Math.PI/180;p*=Math.PI/180;const f=[Math.sin(a)*Math.sin(p),-Math.cos(p),-Math.cos(a)*Math.sin(p)],r=[Math.cos(a),0,Math.sin(a)],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];return{f,r,u}}
+function solve(v){const [x0,x1,y0,y1,a,p]=v,{f,r,u}=basis(a,p),lx=(W-ins.l-ins.r)/W*TV*W/H*.95,ly=(H-ins.t-ins.b)/H*TV*.94;let tx=X((x0+x1)/2),tz=Z((y0+y1)/2),d=1000;const P=[];for(const x of[x0,x1])for(const y of[y0,y1])for(const h of[0,45])P.push([X(x),h,Z(y)]);
+ for(let k=0;k<6;k++){d=200;let mn=[9,9],mx=[-9,-9];const q=P.map(c=>{const o=[c[0]-tx,c[1],c[2]-tz],D=(g)=>o[0]*g[0]+o[1]*g[1]+o[2]*g[2];return[D(r),D(u),D(f)]});for(const [x,y,z] of q)d=Math.max(d,Math.abs(x)/lx-z,Math.abs(y)/ly-z);
+  for(const [x,y,z] of q){const e=d+z,s=x/e,t=y/e;mn=[Math.min(mn[0],s),Math.min(mn[1],t)];mx=[Math.max(mx[0],s),Math.max(mx[1],t)]}
+  const sx=(mn[0]+mx[0])/2*d,sy=(mn[1]+mx[1])/2*d,g=Math.hypot(u[0],u[2])||1;tx+=r[0]*sx+u[0]/g*sy/g;tz+=r[2]*sx+u[2]/g*sy/g}
+ return{x:tx,z:tz,d,a,p}}
+const viewOf=k=>solve(W-ins.l-ins.r>1.25*(H-ins.t-ins.b)&&DOCK[k]||VIEW[k]);
+let view='all',manual=false;
+function flyTo(k,dur=2.2){view=k;manual=false;const g=viewOf(k);while(g.a-C.a>180)g.a-=360;while(g.a-C.a<-180)g.a+=360;if(REDUCED||!dur){Object.assign(C,g);fly=null;dirty=2}else fly={from:{...C},to:g,t:0,dur};tabs()}
+function tabs(){const m=ZONE[view]||'all';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
+function place(){const {f}=basis(C.a,C.p);cam.position.set(C.x-f[0]*C.d,-f[1]*C.d,C.z-f[2]*C.d);cam.up.set(0,1,0);cam.lookAt(C.x,0,C.z);cam.near=Math.max(8,C.d*.08);cam.far=C.d*3+5200;cam.setViewOffset(W,H,W/2-(ins.l+(W-ins.l-ins.r)/2),H/2-(ins.t+(H-ins.t-ins.b)/2),W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+let sKey='';
+function light(force){const r=Math.min(1950,Math.max(300,C.d*.34)),g=r/12,tx=Math.round(C.x/g)*g,tz=Math.round(C.z/g)*g,key=[tx,tz,Math.round(Math.log2(r)*3)].join();if(key!==sKey||force){sKey=key;const s=sun.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=r*5;sun.target.position.set(tx,0,tz);sun.position.copy(SUN).multiplyScalar(r*2.4).add(sun.target.position);s.updateProjectionMatrix();R.shadowMap.needsUpdate=true}}
+
+/* ---------- 標籤 ---------- */
+const box0=$('labels'),LL=LB.map(([id,n,x,y,h,b,e,c,p,t,s])=>{const el=document.createElement('button');el.type='button';el.textContent=n;el.className=c+' off';el.tabIndex=-1;el.onclick=()=>card({n,t,s,b,e,y});box0.append(el);return{id,n,x,y,h,b,e,c,p,el,w:0,hh:0,show:false}});
+let hot=new Set(CH[0].l);const v3=new THREE.Vector3();
+function labels(){const yr=U.year.value,far=C.d;const L1=[];for(const l of LL){const on=hot.has(l.id);l.on=on;const vis=yr>=l.b&&yr<l.e&&(on||l.p>=4||(l.p===3&&far<3600)||(l.p===2&&far<2300)||far<1500);if(!vis){if(l.show){l.el.classList.add('off');l.el.tabIndex=-1;l.show=false}continue}
+  v3.set(X(l.x),l.h*VE+5,Z(l.y)).project(cam);const sx=(v3.x*.5+.5)*W,sy=(-v3.y*.5+.5)*H;l.sx=sx;l.sy=sy;l.ok=v3.z<1&&sx>ins.l+20&&sx<W-20&&sy>ins.t-20&&sy<H-ins.b-2;L1.push(l)}
+ L1.sort((a,b)=>(b.on-a.on)||(b.p-a.p));const put=[];for(const l of L1){if(l.el.classList.contains('on')!==l.on){l.el.classList.toggle('on',l.on);l.w=0}if(!l.w){l.w=l.el.offsetWidth;l.hh=l.el.offsetHeight}
+  let x=Math.min(W-l.w-6,Math.max(ins.l+6,l.sx-l.w/2)),y=l.sy-l.hh-13;const hit=!l.ok||put.some(q=>x<q[0]+q[2]+4&&x+l.w+4>q[0]&&y<q[1]+q[3]+4&&y+l.hh+4>q[1]);
+  if(!hit){put.push([x,y,l.w,l.hh]);l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}
+  if(l.show!==!hit){l.show=!hit;l.el.classList.toggle('off',hit);l.el.tabIndex=hit?-1:0}}}
+
+/* ---------- 說明文字 ---------- */
+const links=(p,s)=>{(Array.isArray(s)?s:[s]).filter(Boolean).forEach((k,i)=>{if(i)p.append('　');const a=document.createElement('a');a.href=SRC[k][1];a.target='_blank';a.rel='noopener';a.textContent=SRC[k][0];p.append(a)})};
+let cur=-1;
+function caption(i){if(i===cur)return;cur=i;const c=CH[i];$('ct').textContent='';const g=document.createElement('span');g.className='tag '+(c.z==='n'?'n':c.z==='b'?'b':'');g.textContent={x:'西門町',n:'南機場',b:'兩地'}[c.z];$('ct').append(g,c.t);$('cx').textContent=c.x;hot=new Set(c.l);dirty=2}
+function card(o){stop();$('ct').textContent=o.n;$('cx').textContent=o.t+' ';links($('cx'),o.s);cur=-1;hot=new Set([LB.find(l=>l[1]===o.n)[0]]);dirty=2}
+/* ---------- 時間與導覽 ---------- */
+const s=$('s'),MAX=+s.max;let playing=false,yAnim=null,hold=0,dirty=2,last=0,lastShadowYear=0;
+const pc=y=>`calc(${((y-1950)/(MAX-1950)).toFixed(4)}*(100% - 14px) + 7px)`;
+const dots=CH.flatMap(c=>(c.z==='b'?['lx','ln']:[c.z==='x'?'lx':'ln']).map(id=>{const i=document.createElement('i');i.style.left=pc(c.y);$(id).append(i);return[i,c.y]}));
+for(const y of[1950,1970,1990,2010,2026]){const e=document.createElement('span');e.textContent=y;e.style.left=pc(y);$('tick').append(e)}
+let shownY=0;
+function setYear(y){U.year.value=y;const n=Math.floor(y+.001);if(n!==shownY){shownY=n;$('yr').textContent=n;s.setAttribute('aria-valuetext',n+' 年');for(const [e,k] of dots)e.classList.toggle('past',k<=y+.02)}s.value=y;dirty=Math.max(dirty,1)}
+const ZONE={x:'x',core:'x',rail:'x',film:'x',n:'n',p1:'n',park:'n'};
+const at=y=>{let k=0;const z=ZONE[view];CH.forEach((c,i)=>{if(c.y<=y+.03&&(!z||c.z===z||c.z==='b'))k=i});return k};
+let idx=0;
+function go(i,first){idx=Math.max(0,Math.min(CH.length-1,i));const c=CH[idx],dy=Math.abs(c.y-U.year.value);const dur=REDUCED?0:Math.min(3.8,Math.max(1.2,1.5+dy*.17));if(dur){yAnim={from:U.year.value,to:c.y,t:0,dur,i:idx}}else{setYear(c.y);caption(idx)}hold=dur+Math.max(4.6,c.x.length*.085);flyTo(c.v,first?0:Math.max(1.8,dur));if(!dur)return;if(dy<3)caption(idx)}
+const ICON={p:'M8 5l11 7-11 7z',s:'M8 5v14M16 5v14'};
+function icon(){$('play').innerHTML=`<svg viewBox="0 0 24 24"><path d="${playing?ICON.s:ICON.p}" stroke-width="${playing?4:1.5}"/></svg>`;$('play').setAttribute('aria-label',playing?'暫停導覽':'播放導覽')}
+const now=()=>yAnim?yAnim.to:U.year.value;
+const after=()=>{const i=CH.findIndex(c=>c.y>now()+.05);return i<0?CH.length-1:i},before=()=>{let k=0;CH.forEach((c,i)=>{if(c.y<now()-.05)k=i});return k};
+function play(){playing=true;icon();go(now()>MAX-.04?0:after())}
+function stop(){if(playing){playing=false;icon()}}
+$('play').onclick=()=>playing?(yAnim=null,stop()):play();
+$('prev').onclick=()=>{stop();go(before())};$('next').onclick=()=>{stop();go(after())};
+s.oninput=()=>{stop();yAnim=null;setYear(+s.value);idx=at(+s.value);caption(idx)};
+const tl=$('tl');let drag=false;
+const pick=e=>{const r=s.getBoundingClientRect();s.value=1950+(MAX-1950)*Math.max(0,Math.min(1,(e.clientX-r.left-7)/(r.width-14)));s.oninput()};
+tl.onpointerdown=e=>{drag=true;tl.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')s.focus({preventScroll:true});pick(e)};
+tl.onpointermove=e=>{if(drag)pick(e)};tl.onpointerup=tl.onpointercancel=()=>{drag=false};
+s.onkeydown=e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(!k)return;e.preventDefault();const y=Math.max(1950,Math.min(MAX,Math.round((U.year.value+k)*20)/20));s.value=y;s.oninput()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{stop();flyTo(b.dataset.v);if(!yAnim){idx=at(U.year.value);caption(idx)}});
+/* ---------- 操作 ---------- */
+const pt=new Map();let pinch=null,moved=0;
+const hint=()=>{const h=$('hint');if(h&&!h.hidden){h.style.opacity=0;setTimeout(()=>h.hidden=true,450)}};
+const free=()=>{hint();fly=null;manual=true;if(playing)stop()};
+const pan=(dx,dy)=>{const k=C.d*TV*2/H,a=C.a*Math.PI/180,p=C.p*Math.PI/180,g=dy*k/Math.cos(p);C.x+=-dx*k*Math.cos(a)+g*Math.sin(a);C.z+=-dx*k*Math.sin(a)-g*Math.cos(a);C.x=Math.max(-560,Math.min(560,C.x));C.z=Math.max(-1800,Math.min(1780,C.z));dirty=2};
+const zoom=f=>{C.d=Math.max(170,Math.min(12000,C.d*f));dirty=2};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=null};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;free();
+ if(pt.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{C.a-=dx*.28;C.p=Math.max(8,Math.min(80,C.p-dy*.22));dirty=2}pt.set(e.pointerId,n)}
+ else if(pt.size===2){pt.set(e.pointerId,n);const [a,b]=[...pt.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.hypot(a[0]-b[0],a[1]-b[1]),an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(pinch){zoom(pinch.d/d);pan(m[0]-pinch.m[0],m[1]-pinch.m[1]);let r=an-pinch.an;if(r>180)r-=360;if(r<-180)r+=360;C.a-=r}pinch={d,m,an}}};
+cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pinch=null};
+cv.addEventListener('webglcontextrestored',()=>{sKey='';dirty=3});document.addEventListener('visibilitychange',()=>{dirty=2});
+cv.oncontextmenu=e=>e.preventDefault();
+cv.addEventListener('wheel',e=>{e.preventDefault();free();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+cv.ondblclick=e=>{const r=cv.getBoundingClientRect(),q=new THREE.Vector3((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2,.5).unproject(cam).sub(cam.position);if(q.y>-.01)return;const t=-cam.position.y/q.y;free();fly={from:{...C},to:{...C,x:cam.position.x+q.x*t,z:cam.position.z+q.z*t,d:Math.max(200,C.d*.55)},t:0,dur:.8}};
+cv.onkeydown=e=>{const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(k){e.preventDefault();free();pan(...k)}else if(e.key==='+'||e.key==='='){free();zoom(.85)}else if(e.key==='-'){free();zoom(1.18)}};
+$('about').onclick=()=>{stop();$('info').showModal()};$('close').onclick=()=>$('info').close();$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};
+/* 年表與參考資料：載入時就寫入 */
+for(const c of CH){const li=document.createElement('li'),b=document.createElement('b'),d=document.createElement('div'),h=document.createElement('strong'),p=document.createElement('p'),m=document.createElement('small');b.textContent=Math.floor(c.y);h.textContent={x:'西門町',n:'南機場',b:'兩地'}[c.z]+'｜'+c.t;p.textContent=c.x;links(m,c.s);d.append(h,p,m);li.append(b,d);$('log').append(li)}
+for(const k in SRC){const li=document.createElement('li');links(li,k);$('refs').append(li)}
+
+/* ---------- 日夜 ---------- */
+function theme(){const t=document.documentElement.dataset.theme,n=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;U.night.value=n?1:0;hemi.intensity=n?.4:.72;hemi.color.set(n?'#a9c6dc':'#ffffff');hemi.groundColor.set(n?'#1c3a44':'#b9a98c');sun.intensity=n?.4:.78;sun.color.set(n?'#ffd9a8':'#fff3df');dirty=2}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+/* ---------- 迴圈 ---------- */
+let dpr=1,slow=0,ready=false;
+function fit(){const cap=$('cap'),t=$('ct'),x=$('cx'),a=[...t.childNodes],b=[...x.childNodes];let m=0;cap.style.minHeight='0';for(const c of CH){t.innerHTML='<span class="tag">西門町</span>';t.append(c.t);x.textContent=c.x;m=Math.max(m,cap.offsetHeight)}t.replaceChildren(...a);x.replaceChildren(...b);cap.style.minHeight=m+'px'}
+let fitW=0,side=false;
+function size(){if(innerWidth!==fitW){fitW=innerWidth;fit()}const r=$('app').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);side=matchMedia('(max-height:560px) and (min-width:600px)').matches;ins=side?{l:$('panel').offsetWidth,r:0,t:56,b:0}:{l:0,r:0,t:W>860?64:$('top').offsetHeight-14,b:$('panel').offsetHeight};if(R){R.setPixelRatio(dpr);R.setSize(W,H,false)}cam.aspect=W/H;if(ready&&!manual)flyTo(view,0);LL.forEach(l=>l.w=0);$('osm').style.bottom=ins.b+8+'px';dirty=2}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function step(dt){
+ if(yAnim){yAnim.t+=dt;const k=Math.min(1,yAnim.t/yAnim.dur);setYear(yAnim.from+(yAnim.to-yAnim.from)*(1-Math.pow(1-k,2.6)));if(k>.4&&cur!==yAnim.i)caption(yAnim.i);if(k>=1)yAnim=null}
+ if(playing&&!document.hidden){hold-=dt;if(hold<=0){if(idx<CH.length-1)go(idx+1);else stop()}}
+ if(fly){fly.t+=dt;const k=Math.min(1,fly.t/fly.dur),e=ease(k),a=fly.from,b=fly.to;for(const q of['x','z','a','p'])C[q]=a[q]+(b[q]-a[q])*e;C.d=Math.exp(Math.log(a.d)+(Math.log(b.d)-Math.log(a.d))*e);if(k>=1)fly=null;dirty=2}
+}
+function draw(){place();light(Math.abs(U.year.value-lastShadowYear)>(yAnim?.12:.01));if(R.shadowMap.needsUpdate)lastShadowYear=U.year.value;R.render(scene,cam);labels()}
+let acc=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(!ready||document.hidden)return;step(dt);const tv=REDUCED?false:moveTrains(dt,U.year.value);acc+=dt;
+ if(dirty||(tv&&acc>.032)){acc=0;draw();if(dirty)dirty--;if(dt>.055){if(++slow>14&&dpr>1){slow=0;dpr=Math.max(1,dpr-.5);R.setPixelRatio(dpr);R.setSize(W,H,false);dirty=2}}else slow=Math.max(0,slow-.5)}}
+/* ---------- 載入 ---------- */
+const FILES=[['buildings.csv',344953],['ground.json',46004],['trees.csv',35353],['outlines.json',11657]];let got=0;const tot=FILES.reduce((a,f)=>a+f[1],0);
+async function text(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);if(!r.body)return r.text();const rd=r.body.getReader(),dc=new TextDecoder();let o='';for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;$('loadb').style.width=Math.min(100,got/tot*100)+'%';o+=dc.decode(value,{stream:true})}return o+dc.decode()}
+async function boot(){if(!R)return;dpr=Math.min(devicePixelRatio||1,2);R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;const big=Math.min(R.capabilities.maxTextureSize,innerWidth>900?4096:2048);sun.shadow.mapSize.set(big,big);
+ size();theme();setYear(1950);caption(0);
+ const d=await Promise.all(FILES.map(f=>text(f[0])));build(...d);ready=true;$('load').remove();const hn=$('hint');hn.textContent=matchMedia('(pointer:coarse)').matches?'單指旋轉，雙指縮放平移':'拖曳旋轉，滾輪縮放，右鍵平移';hn.style.bottom=ins.b+42+'px';hn.style.left=ins.l+(W-ins.l)/2+'px';hn.hidden=false;setTimeout(hint,9000);flyTo('all',0);
+ document.fonts?.ready.then(()=>{fit();size()});new ResizeObserver(size).observe($('app'));new ResizeObserver(()=>{const b=side?0:$('panel').offsetHeight;if(Math.abs(b-ins.b)>2){ins.b=b;$('osm').style.bottom=b+8+'px';dirty=2}}).observe($('panel'));
+ if(window.__still)window.__m={moveTrains,C,U,go,flyTo,setYear,draw,step,CH,caption,stop,size,theme};
+ if(!REDUCED&&!window.__still){playing=true;icon();hold=5.5}}
+icon();requestAnimationFrame(loop);
+boot().catch(e=>{console.error(e);const b=$('load');if(b)b.textContent='模型資料沒有載入成功，請重新整理頁面。年表仍可從右上角「說明」閱讀。'});
+}
+</script>
+</body>
+</html>
