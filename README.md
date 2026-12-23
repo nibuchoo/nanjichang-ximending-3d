@@ -6,6 +6,8 @@
 
 ![1950、1974、2026 年的模型](preview.jpg)
 
+另一座模型：**[台北 101 與信義計畫區](https://nibuchoo.github.io/nanjichang-ximending-3d/taipei101/)**，檔案在 [`taipei101`](taipei101/) 資料夾。
+
 ## 怎麼看
 
 - 按播放鍵會自動導覽 17 個事件，約兩分鐘。
