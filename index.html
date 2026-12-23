@@ -405,7 +405,7 @@ function build(bt,gt,tt,ot){
  root.add(shadowed(new THREE.Mesh(tg,patch(lam(),NN,tp,ta)),ta,tp));
  /* 火車 */
  const mk=(path,n,end,col)=>{const len=[0];for(let i=1;i<path.length;i++)len.push(len[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const cars=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,4,17),lam());m.material.color.setRGB(...L(i?col:'#1d3f66'));m.receiveShadow=true;root.add(m);cars.push(m)}trains.push({path,len,cars,end,s:300,v:36})};
- mk(RAIL,8,1989.6,'#2f77b8');mk(XD,4,1965.2,'#7d5a45');
+ mk(RAIL,8,1989.6,'#2f77b8');mk(XD,4,1965.2,'#7d5a45');moveTrains(0,1950);
 }
 function moveTrains(dt,y){let vis=false;for(const t of trains){const on=y<t.end;const L0=t.len[t.len.length-1];t.s=(t.s+t.v*dt)%(L0+500);t.cars.forEach((m,i)=>{const s=t.s-i*18.5;m.visible=on&&s>10&&s<L0-10;if(!m.visible)return;vis=true;let k=1;while(t.len[k]<s)k++;const a=t.path[k-1],b=t.path[k],f=(s-t.len[k-1])/(t.len[k]-t.len[k-1]);m.position.set(X(a[0]+(b[0]-a[0])*f),3,Z(a[1]+(b[1]-a[1])*f));m.rotation.y=Math.atan2(b[0]-a[0],-(b[1]-a[1]))})}return vis}
 
@@ -563,7 +563,7 @@ function step(dt){
 }
 function draw(){place();light(Math.abs(U.year.value-lastShadowYear)>(yAnim?.12:.01));if(R.shadowMap.needsUpdate)lastShadowYear=U.year.value;R.render(scene,cam);chips(labels())}
 let acc=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(!ready||document.hidden)return;step(dt);const tv=REDUCED?false:moveTrains(dt,U.year.value);acc+=dt;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(!ready||document.hidden)return;step(dt);const tv=moveTrains(REDUCED?0:dt,U.year.value)&&!REDUCED;acc+=dt;
  if(dirty||(tv&&acc>.032)){acc=0;draw();if(dirty)dirty--;if(dt>.055){if(++slow>14&&dpr>1){slow=0;dpr=Math.max(1,dpr-.5);R.setPixelRatio(dpr);R.setSize(W,H,false);dirty=2}}else slow=Math.max(0,slow-.5)}}
 /* ---------- 載入 ---------- */
 const FILES=[['buildings.csv?v=2',364521],['ground.json?v=2',46004],['trees.csv?v=2',35353],['outlines.json?v=2',13762]];let got=0;const tot=FILES.reduce((a,f)=>a+f[1],0);
